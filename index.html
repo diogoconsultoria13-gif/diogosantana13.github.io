@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diogo Santana — Livros & Planilhas</title>
+  <meta name="description" content="Loja estática gratuita para vender eBooks (PDF/EPUB) e planilhas. Carrinho local e checkout por e‑mail ou via Payhip/Stripe.">
+  <style>
+    :root{ --bg:#0b0f1a; --panel:#0f172a; --muted:#9ca3af; --text:#e5e7eb; --brand:#22c55e; --brand2:#16a34a; --ring:rgba(34,197,94,.32); }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial;line-height:1.6;color:var(--text);background:radial-gradient(900px 700px at 100% 0,rgba(34,197,94,.15),transparent 60%),var(--bg)}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    .container{width:min(1100px,92%);margin:0 auto}
+    .nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(8px);background:rgba(11,15,26,.55);border-bottom:1px solid rgba(255,255,255,.06)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+    .logo{display:flex;align-items:center;gap:.6rem;font-weight:800}
+    .dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 8px 26px rgba(34,197,94,.35)}
+    .nav-links{display:flex;gap:1rem;color:var(--muted)}
+    .btn{display:inline-flex;gap:.5rem;align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:.7rem 1rem;font-weight:700;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));cursor:pointer}
+    .btn.primary{border:none;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 10px 30px rgba(34,197,94,.35)}
+    .btn.small{padding:.45rem .8rem;font-weight:600}
+    .hero{padding:70px 0 30px;text-align:center}
+    .title{font-size:clamp(2rem,4vw+1rem,3.3rem);line-height:1.15;margin:.3rem 0}
+    .sub{color:var(--muted);max-width:780px;margin:0 auto}
+    .controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:22px}
+    .search{flex:1;min-width:230px}
+    input[type="search"],select{width:100%;padding:.85rem 1rem;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--text)}
+    input[type="search"]:focus,select:focus{outline:2px solid var(--ring);border-color:transparent}
+    .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:22px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;display:flex;flex-direction:column}
+    .badge{display:inline-flex;gap:.4rem;align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:.3rem .6rem;color:var(--muted);font-size:.8rem}
+    .thumb{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1f2937,#0b0f1a);display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.5px;font-size:2rem}
+    .title-3{font-size:1.05rem;margin:.4rem 0 .2rem}
+    .muted{color:var(--muted)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+    .price{font-weight:800;font-size:1.1rem}
+    .cart-toggle{position:fixed;right:18px;bottom:18px;z-index:50}
+    .drawer{position:fixed;top:0;right:-420px;max-width:420px;width:100%;height:100dvh;background:var(--panel);border-left:1px solid rgba(255,255,255,.08);box-shadow:-10px 0 30px rgba(0,0,0,.35);transition:right .3s ease;z-index:60;display:flex;flex-direction:column}
+    .drawer.open{right:0}
+    .drawer header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .drawer main{padding:12px;overflow:auto;flex:1}
+    .drawer footer{padding:16px;border-top:1px solid rgba(255,255,255,.08)}
+    .item{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px;margin-bottom:10px}
+    .qty{display:flex;align-items:center;gap:.4rem}
+    .qty button{border:1px solid rgba(255,255,255,.15);background:transparent;border-radius:8px;padding:.2rem .45rem;color:var(--text);cursor:pointer}
+    section{padding:48px 0}
+    .kicker{text-transform:uppercase;letter-spacing:.18em;color:var(--muted);font-weight:800;font-size:.8rem}
+    .faq details{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px}
+    .faq summary{cursor:pointer;font-weight:700}
+    footer{padding:40px 0;border-top:1px solid rgba(255,255,255,.08);color:var(--muted)}
+    @media (max-width:640px){.nav-links{display:none}}
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Topo">
+    <div class="container nav-inner">
+      <a href="#" class="logo"><span class="dot" aria-hidden="true"></span> Diogo Santana</a>
+      <div class="nav-links">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#pagamento">Pagamento</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contato">Contacto</a>
+        <a href="https://clubedeautores.pt/backstage/my_books/published" target="_blank" rel="noopener">Clube de Autores</a>
+      </div>
+      <button class="btn small" onclick="openCart()" aria-label="Abrir carrinho">🛒 <span id="cart-count">0</span></button>
+    </div>
+  </nav>
+
+  <header class="hero container">
+    <span class="badge">Grátis • GitHub Pages/Netlify</span>
+    <h1 class="title">Loja de <em>eBooks</em> e <em>Planilhas</em> — Diogo Santana</h1>
+    <p class="sub">Carrinho local e checkout por e‑mail ou checkout externo (Kiwify/Monetizze). Substitua os produtos e publique.</p>
+    <div class="controls">
+      <div class="search"><input id="search" type="search" placeholder="Pesquisar por título ou palavra‑chave…" aria-label="Pesquisar"></div>
+      <select id="filter" aria-label="Filtrar por tipo">
+        <option value="todos">Todos</option>
+        <option value="livro">Livros</option>
+        <option value="planilha">Planilhas</option>
+      </select>
+      <button class="btn" onclick="limparFiltros()">Limpar filtros</button>
+    </div>
+  </header>
+
+  <div class="container" style="margin-top:-10px; text-align:center">
+    <a class="btn" href="https://clubedeautores.pt/backstage/my_books/published" target="_blank" rel="noopener">📚 Meus livros no Clube de Autores</a>
+  </div>
+
+  <section id="catalogo" class="container">
+    <span class="kicker">Catálogo</span>
+    <h2>Produtos em destaque</h2>
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </section>
+
+  <section id="pagamento" class="container">
+    <span class="kicker">Pagamento</span>
+    <h2>Como pagar</h2>
+    <p class="muted">Aceitamos MB Way e Transferência. Também pode pagar via checkout externo nos produtos com o botão <strong>Comprar</strong>.</p>
+    <ul class="muted">
+      <li><strong>MB Way:</strong> <span id="mbway">925 160 270</span></li>
+      <li><strong>IBAN:</strong> PT50 0000 0000 0000 0000 0000 0</li>
+    </ul>
+  </section>
+
+  <section id="faq" class="container faq">
+    <span class="kicker">Ajuda</span>
+    <h2>Perguntas frequentes</h2>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <details open><summary>Como recebo o pagamento?</summary>
+        <p>O site envia o pedido por e‑mail. Responda com instruções de MB Way/Transferência e, após confirmado, envie o link de download. Para automatizar, use um <em>checkout</em> (Kiwify/Monetizze/Stripe Checkout) — basta colocar o link no campo <code>linkCheckout</code> do produto.</p>
+      </details>
+      <details><summary>Como o cliente recebe o ficheiro?</summary>
+        <p>Envie o link de download (Drive/Dropbox/Payhip). Em plataformas como Kiwify/Monetizze/Gumroad, a entrega pode ser automática.</p>
+      </details>
+      <details><summary>Posso usar domínio próprio?</summary>
+        <p>Sim, no GitHub Pages/Netlify pode apontar o seu domínio sem custos adicionais.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="contato" class="container">
+    <span class="kicker">Contacto</span>
+    <h2>Fale connosco</h2>
+    <p class="muted">E‑mail de pedidos e suporte: <a id="mail" href="mailto:diogo.consultoria13@gmail.com">diogo.consultoria13@gmail.com</a></p>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center">
+      <p>© <span id="year"></span> Diogo Santana — Livros & Planilhas</p>
+      <button class="btn small cart-toggle" onclick="openCart()">🛒 Carrinho (<span id="cart-count-bottom">0</span>)</button>
+    </div>
+  </footer>
+
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Carrinho de compras">
+    <header>
+      <strong>Seu carrinho</strong>
+      <button class="btn small" onclick="closeCart()">Fechar</button>
+    </header>
+    <main id="cart-list"></main>
+    <footer>
+      <div class="row" style="margin-bottom:10px">
+        <span class="muted">Total</span>
+        <strong id="cart-total">€0,00</strong>
+      </div>
+      <div class="row" style="gap:.5rem;flex-wrap:wrap">
+        <button class="btn" onclick="limparCarrinho()">Limpar</button>
+        <button class="btn primary" onclick="checkoutEmail()">Finalizar por email</button>
+      </div>
+      <p class="muted" style="margin-top:10px;font-size:.9rem">Após enviar o pedido, responderemos com instruções de pagamento e o link de download.</p>
+    </footer>
+  </aside>
+
+  <script>
+    // ==================== CONFIG DA LOJA ====================
+    const loja = {
+      nome: "Diogo Santana",
+      emailPedidos: "diogo.consultoria13@gmail.com",
+      moeda: "€",
+      mbway: "925 160 270",
+      iban: "PT50 0000 0000 0000 0000 0000 0",
+      produtos: [
+        // ====== LIVROS ======
+        { id:"ebook-m21-financas", tipo:"livro", titulo:"Método 21 Dias — Finanças Pessoais", preco: 14.90, capa:"📘", descricao:"eBook (PDF/EPUB) com plano prático para sair do aperto e organizar o orçamento.", linkCheckout:"", palavras:["finanças","poupança","orçamento"] },
+        { id:"ebook-produtividade", tipo:"livro", titulo:"Produtividade Sem Stress", preco: 11.90, capa:"📗", descricao:"Guia prático de foco e rotinas sustentáveis (PDF).", linkCheckout:"", palavras:["tempo","foco","rotina"] },
+        { id:"ebook-marketing-essencial", tipo:"livro", titulo:"Marketing Essencial para Empreendedores", preco: 19.90, capa:"📙", descricao:"Estratégias de marketing digital para começar do zero.", linkCheckout:"https://pay.kiwify.com.br/hScv61h", palavras:["marketing","social","anúncios"] },
+        // ====== PLANILHAS ======
+        { id:"planilha-orcamento20", tipo:"planilha", titulo:"Planilha de Orçamento Mensal 2.0", preco: 9.90, capa:"📊", descricao:"Excel/Google Sheets com categorias, metas e gráficos automáticos.", linkCheckout:"", palavras:["despesas","receitas","controle"] },
+        { id:"planilha-faturas-pro", tipo:"planilha", titulo:"Planilha de Faturas Simples PRO", preco: 12.00, capa:"📄", descricao:"Gera faturas com cálculo de impostos e numeração automática.", linkCheckout:"https://app.monetizze.com.br/r/AVF25574217", palavras:["fatura","clientes","IVA"] },
+        { id:"planilha-habitos-2025", tipo:"planilha", titulo:"Rastreador de Hábitos 2025", preco: 6.00, capa:"✅", descricao:"Calendário, metas mensais e relatórios de consistência.", linkCheckout:"", palavras:["hábitos","metas","rotina"] }
+      ]
+    };
+    // ========================================================
+
+    const state = { filtro:"todos", busca:"", carrinho:JSON.parse(localStorage.getItem('carrinho')||'[]') };
+    const el = sel => document.querySelector(sel);
+    const fmt = n => loja.moeda + n.toFixed(2).replace('.', ',');
+
+    // Render catálogo
+    function render(){
+      const grid = el('#grid');
+      const q = state.busca.trim().toLowerCase();
+      const produtos = loja.produtos.filter(p=> (state.filtro==='todos'||p.tipo===state.filtro) && (!q || p.titulo.toLowerCase().includes(q) || p.palavras?.some(w=>w.includes(q))));
+      grid.innerHTML = produtos.map(p=> cardProduto(p)).join('') || `<p class="muted">Nenhum item encontrado.</p>`;
+    }
+
+    function cardProduto(p){
+      return `<article class="card" aria-label="${p.titulo}">
+        <span class="badge">${p.tipo==='livro'?'Livro digital':'Planilha'}</span>
+        <div class="thumb" aria-hidden="true">${p.capa||'🗂️'}</div>
+        <h3 class="title-3">${p.titulo}</h3>
+        <p class="muted">${p.descricao}</p>
+        <div class="row" style="margin-top:auto">
+          <span class="price">${fmt(p.preco)}</span>
+          <div class="row" style="gap:.4rem">
+            ${p.linkCheckout? `<a class="btn" href="${p.linkCheckout}" target="_blank" rel="noopener">Comprar</a>` : ''}
+            <button class="btn primary" onclick="add('${p.id}')">Adicionar</button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    // Busca & filtro
+    el('#search').addEventListener('input', e=>{ state.busca = e.target.value; render(); });
+    el('#filter').addEventListener('change', e=>{ state.filtro = e.target.value; render(); });
+    function limparFiltros(){ el('#search').value=''; el('#filter').value='todos'; state.busca=''; state.filtro='todos'; render(); }
+
+    // Carrinho
+    function add(id){ const item = state.carrinho.find(i=>i.id===id); if(item) item.qtd++; else state.carrinho.push({ id, qtd:1 }); persist(); updateCartUI(); }
+    function remove(id){ state.carrinho = state.carrinho.filter(i=>i.id!==id); persist(); updateCartUI(); }
+    function inc(id){ const it=state.carrinho.find(i=>i.id===id); if(it){ it.qtd++; persist(); updateCartUI(); }}
+    function dec(id){ const it=state.carrinho.find(i=>i.id===id); if(it){ it.qtd=Math.max(1,it.qtd-1); persist(); updateCartUI(); }}
+    function limparCarrinho(){ state.carrinho=[]; persist(); updateCartUI(); }
+    function persist(){ localStorage.setItem('carrinho', JSON.stringify(state.carrinho)); }
+
+    function openCart(){ el('#drawer').classList.add('open'); el('#drawer').setAttribute('aria-hidden','false'); updateCartUI(); }
+    function closeCart(){ el('#drawer').classList.remove('open'); el('#drawer').setAttribute('aria-hidden','true'); }
+
+    function updateCartUI(){
+      const wrap = el('#cart-list');
+      const map = id=> loja.produtos.find(p=>p.id===id);
+      const items = state.carrinho.map(i=> ({...i, p: map(i.id)}));
+      const total = items.reduce((s,i)=> s + i.p.preco * i.qtd, 0);
+      wrap.innerHTML = items.length? items.map(i=> itemCart(i)).join('') : `<p class="muted">Seu carrinho está vazio.</p>`;
+      el('#cart-total').textContent = fmt(total);
+      const count = items.reduce((s,i)=> s+i.qtd, 0);
+      el('#cart-count').textContent = count; el('#cart-count-bottom').textContent = count;
+    }
+
+    function itemCart(i){
+      return `<div class="item">
+        <div class="thumb" style="aspect-ratio:1/1">${i.p.capa||'📦'}</div>
+        <div>
+          <div style="display:flex;justify-content:space-between;gap:.5rem"><strong>${i.p.titulo}</strong><span>${fmt(i.p.preco)}</span></div>
+          <div class="qty">
+            <button onclick="dec('${i.id}')">−</button>
+            <span aria-live="polite">${i.qtd}</span>
+            <button onclick="inc('${i.id}')">+</button>
+            <button class="btn small" style="margin-left:auto" onclick="remove('${i.id}')">Remover</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // Checkout por e‑mail
+    function checkoutEmail(){
+      if(!state.carrinho.length){ alert('Seu carrinho está vazio.'); return; }
+      const items = state.carrinho.map(i=>{ const p = loja.produtos.find(x=>x.id===i.id); return `• ${p.titulo} (x${i.qtd}) — ${fmt(p.preco)} cada`; }).join('%0D%0A');
+      const total = state.carrinho.reduce((s,i)=> s + loja.produtos.find(x=>x.id===i.id).preco * i.qtd, 0);
+      const assunto = encodeURIComponent(`[Pedido] ${loja.nome}`);
+      const corpo = `Olá,%0D%0AEste é o meu pedido:%0D%0A${items}%0D%0ATotal: ${fmt(total)}%0D%0ANome:%0D%0AEmail:%0D%0AMétodo de pagamento preferido (MB Way/Transferência/Outro):%0D%0A%0D%0AObrigado!`;
+      window.location.href = `mailto:${encodeURIComponent(loja.emailPedidos)}?subject=${assunto}&body=${corpo}`;
+    }
+
+    // Preenche dados dinâmicos
+    document.getElementById('mail').href = `mailto:${loja.emailPedidos}`; document.getElementById('mail').textContent = loja.emailPedidos;
+    document.getElementById('mbway').textContent = loja.mbway;
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Inicialização
+    render(); updateCartUI();
+  </script>
+</body>
+</html>
